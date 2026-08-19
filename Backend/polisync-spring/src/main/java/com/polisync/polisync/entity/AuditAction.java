@@ -1,0 +1,21 @@
+package com.polisync.polisync.entity;
+
+public enum AuditAction {
+    LOGIN,
+    LOGOUT,
+    REGISTER,
+    CREATE_INCIDENT,
+    UPDATE_INCIDENT,
+    DELETE_INCIDENT,
+    ASSIGN_INCIDENT,
+    RESOLVE_INCIDENT,
+    DISPATCH_AMBULANCE,
+    UPDATE_AMBULANCE,
+    UPDATE_HOSPITAL,
+    CREATE_USER,
+    UPDATE_USER,
+    DELETE_USER,
+    CHANGE_ROLE,
+    ADMIN_ACTION,
+    SYSTEM_EVENT
+}

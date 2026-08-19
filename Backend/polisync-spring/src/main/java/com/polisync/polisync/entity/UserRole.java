@@ -1,0 +1,14 @@
+package com.polisync.polisync.entity;
+
+public enum UserRole {
+    CITIZEN,
+    POLICE_OFFICER,
+    TRAFFIC_OFFICER,
+    MUNICIPAL_OFFICER,
+    HOSPITAL_ADMIN,
+    AMBULANCE_DRIVER,
+    ENVIRONMENTAL_OFFICER,
+    DISASTER_MANAGEMENT_OFFICER,
+    CITY_COMMISSIONER,
+    SYSTEM_ADMIN
+}

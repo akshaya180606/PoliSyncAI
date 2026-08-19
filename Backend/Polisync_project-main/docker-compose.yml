@@ -1,0 +1,18 @@
+services:
+  polisync-api:
+    build:
+      context: .
+      dockerfile: artifacts/api-server/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      NODE_ENV: production
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET before starting the container}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-*}
+      POLISYNC_DATA_FILE: /app/data/polisync.json
+    volumes:
+      - polisync-data:/app/data
+
+volumes:
+  polisync-data:
