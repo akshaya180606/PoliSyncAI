@@ -25,9 +25,9 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
     Page<AuditLog> findSince(@Param("since") Instant since, Pageable pageable);
 
     @Query("SELECT al FROM AuditLog al WHERE " +
-           "(:actorEmail IS NULL OR al.actorEmail = :actorEmail) AND " +
-           "(:action IS NULL OR al.action = :action) AND " +
-           "(:resource IS NULL OR al.resource = :resource) " +
+           "(CAST(:actorEmail AS string) IS NULL OR al.actorEmail = :actorEmail) AND " +
+           "(CAST(:action AS string) IS NULL OR al.action = :action) AND " +
+           "(CAST(:resource AS string) IS NULL OR al.resource = :resource) " +
            "ORDER BY al.createdAt DESC")
     Page<AuditLog> findFiltered(
             @Param("actorEmail") String actorEmail,

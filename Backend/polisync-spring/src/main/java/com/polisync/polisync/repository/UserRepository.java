@@ -26,9 +26,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Page<User> findAll(Pageable pageable);
 
-    @Query("SELECT u FROM User u WHERE u.active = true AND " +
-           "(:role IS NULL OR u.role = :role) AND " +
-           "(:departmentId IS NULL OR u.department.id = :departmentId)")
+    @Query("SELECT u FROM User u WHERE " +
+           "(CAST(:role AS string) IS NULL OR u.role = :role) AND " +
+           "(CAST(:departmentId AS long) IS NULL OR u.department.id = :departmentId)")
     Page<User> findFiltered(
             @Param("role") UserRole role,
             @Param("departmentId") Long departmentId,

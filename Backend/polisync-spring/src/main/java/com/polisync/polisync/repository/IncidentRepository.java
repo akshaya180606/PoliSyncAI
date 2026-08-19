@@ -69,8 +69,8 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     List<Object[]> countByDepartment();
 
     // Analytics: average resolution time in seconds
-    @Query("SELECT AVG(EXTRACT(EPOCH FROM (i.resolvedAt - i.createdAt))) FROM Incident i " +
-           "WHERE i.deletedAt IS NULL AND i.resolvedAt IS NOT NULL")
+    @Query(value = "SELECT AVG(EXTRACT(EPOCH FROM (i.resolved_at - i.created_at))) FROM incidents i " +
+           "WHERE i.deleted_at IS NULL AND i.resolved_at IS NOT NULL", nativeQuery = true)
     Double avgResolutionTimeSeconds();
 
     // Analytics: incidents created after a given time (for trend)

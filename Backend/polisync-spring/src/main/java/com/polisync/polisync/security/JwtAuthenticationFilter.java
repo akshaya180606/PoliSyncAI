@@ -23,6 +23,9 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    /** Request attribute carrying the reason authentication could not be established. */
+    public static final String AUTH_ERROR_ATTRIBUTE = "polisync.authError";
+
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
 
@@ -34,18 +37,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = extractToken(request);
 
-        if (token != null && jwtService.isTokenValid(token)
-                && SecurityContextHolder.getContext().getAuthentication() == null) {
-            try {
-                String email = jwtService.extractEmail(token);
-                UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-                UsernamePasswordAuthenticationToken auth =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails, null, userDetails.getAuthorities());
-                auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(auth);
-            } catch (Exception e) {
-                log.debug("Could not set user authentication: {}", e.getMessage());
+        if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (!jwtService.isTokenValid(token)) {
+                request.setAttribute(AUTH_ERROR_ATTRIBUTE, "Invalid or expired access token");
+            } else {
+                try {
+                    String email = jwtService.extractEmail(token);
+                    UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+                    UsernamePasswordAuthenticationToken auth =
+                            new UsernamePasswordAuthenticationToken(
+                                    userDetails, null, userDetails.getAuthorities());
+                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+                } catch (Exception e) {
+                    log.debug("Could not set user authentication: {}", e.getMessage());
+                    request.setAttribute(AUTH_ERROR_ATTRIBUTE,
+                            "Authentication could not be established for this token");
+                }
             }
         }
 
