@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -51,19 +52,20 @@ public class TrafficService {
     }
 
     private Map<String, Object> toZoneMap(TrafficRecord r) {
-        return Map.of(
-                "zoneId", r.getZone().getId(),
-                "zoneCode", r.getZone().getZoneCode(),
-                "name", r.getZone().getName(),
-                "latitude", r.getZone().getLatitude() != null ? r.getZone().getLatitude() : 0.0,
-                "longitude", r.getZone().getLongitude() != null ? r.getZone().getLongitude() : 0.0,
-                "congestionLevel", r.getCongestionLevel(),
-                "averageSpeedKmh", r.getAverageSpeedKmh() != null ? r.getAverageSpeedKmh() : 0.0,
-                "vehicleCount", r.getVehicleCount(),
-                "predicted15min", r.getPredicted15min() != null ? r.getPredicted15min() : "N/A",
-                "predicted30min", r.getPredicted30min() != null ? r.getPredicted30min() : "N/A",
-                "predicted60min", r.getPredicted60min() != null ? r.getPredicted60min() : "N/A",
-                "recordedAt", r.getRecordedAt()
-        );
+        TrafficZone zone = r.getZone();
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("zoneId", zone.getId());
+        map.put("zoneCode", zone.getZoneCode());
+        map.put("name", zone.getName());
+        map.put("latitude", zone.getLatitude() != null ? zone.getLatitude() : 0.0);
+        map.put("longitude", zone.getLongitude() != null ? zone.getLongitude() : 0.0);
+        map.put("congestionLevel", r.getCongestionLevel());
+        map.put("averageSpeedKmh", r.getAverageSpeedKmh() != null ? r.getAverageSpeedKmh() : 0.0);
+        map.put("vehicleCount", r.getVehicleCount());
+        map.put("predicted15min", r.getPredicted15min() != null ? r.getPredicted15min() : "N/A");
+        map.put("predicted30min", r.getPredicted30min() != null ? r.getPredicted30min() : "N/A");
+        map.put("predicted60min", r.getPredicted60min() != null ? r.getPredicted60min() : "N/A");
+        map.put("recordedAt", r.getRecordedAt());
+        return map;
     }
 }

@@ -1,19 +1,25 @@
 package com.polisync.polisync.service;
 
+import com.polisync.polisync.dto.admin.CreateUserRequest;
 import com.polisync.polisync.dto.user.UserResponse;
 import com.polisync.polisync.entity.AuditAction;
 import com.polisync.polisync.entity.AuditLog;
+import com.polisync.polisync.entity.Department;
 import com.polisync.polisync.entity.User;
 import com.polisync.polisync.entity.UserRole;
+import com.polisync.polisync.exception.ConflictException;
 import com.polisync.polisync.exception.ResourceNotFoundException;
 import com.polisync.polisync.repository.AuditLogRepository;
+import com.polisync.polisync.repository.DepartmentRepository;
 import com.polisync.polisync.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Service
@@ -22,12 +28,44 @@ public class AdminService {
 
     private final UserRepository userRepository;
     private final AuditLogRepository auditLogRepository;
+    private final DepartmentRepository departmentRepository;
+    private final PasswordEncoder passwordEncoder;
     private final AuditLogService auditLogService;
 
     @Transactional(readOnly = true)
     public Page<UserResponse> getAllUsers(UserRole role, Long departmentId, Pageable pageable) {
         return userRepository.findFiltered(role, departmentId, pageable)
                 .map(UserResponse::from);
+    }
+
+    @Transactional
+    public UserResponse createUser(CreateUserRequest request, User actor) {
+        String email = request.getEmail().toLowerCase().trim();
+        if (userRepository.existsByEmail(email)) {
+            throw new ConflictException("Email already registered: " + email);
+        }
+
+        User user = User.builder()
+                .firstName(request.getFirstName().trim())
+                .lastName(request.getLastName().trim())
+                .email(email)
+                .phone(request.getPhone())
+                .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .role(request.getRole())
+                .active(true)
+                .build();
+
+        if (request.getDepartmentId() != null) {
+            Department department = departmentRepository.findById(request.getDepartmentId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Department",
+                            request.getDepartmentId()));
+            user.setDepartment(department);
+        }
+
+        User saved = userRepository.save(user);
+        auditLogService.log(actor, AuditAction.CREATE_USER, "User", saved.getId().toString(),
+                null, Map.of("email", saved.getEmail(), "role", saved.getRole().name()));
+        return UserResponse.from(saved);
     }
 
     @Transactional
@@ -72,14 +110,17 @@ public class AdminService {
     }
 
     private Map<String, Object> auditToMap(AuditLog log) {
-        return Map.of(
-                "id", log.getId(),
-                "actorEmail", log.getActorEmail() != null ? log.getActorEmail() : "",
-                "action", log.getAction(),
-                "resource", log.getResource() != null ? log.getResource() : "",
-                "resourceId", log.getResourceId() != null ? log.getResourceId() : "",
-                "ipAddress", log.getIpAddress() != null ? log.getIpAddress() : "",
-                "createdAt", log.getCreatedAt()
-        );
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put("id", log.getId());
+        map.put("actorEmail", log.getActorEmail() != null ? log.getActorEmail() : "");
+        map.put("action", log.getAction());
+        map.put("resource", log.getResource() != null ? log.getResource() : "");
+        map.put("resourceId", log.getResourceId() != null ? log.getResourceId() : "");
+        map.put("ipAddress", log.getIpAddress() != null ? log.getIpAddress() : "");
+        if (log.getMetadata() != null) {
+            map.put("metadata", log.getMetadata());
+        }
+        map.put("createdAt", log.getCreatedAt());
+        return map;
     }
 }
